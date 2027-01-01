@@ -240,7 +240,7 @@
         render();
         statusEl.textContent = 'Aktuell';
       } catch {
-        statusEl.textContent = 'Fehler beim Laden.';
+        statusEl.textContent = 'Fehler:'+e.message;
       }
     }
 
