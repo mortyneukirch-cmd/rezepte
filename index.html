@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Heute auf dem Plan</title>
+  <title>Rezeptvorschläge</title>
   <style>
     :root {
-      /* Nachtmodus (Standard, passend zu deinem Dashboard) */
       --bg: #1c1418;
       --surface: #2a1d24;
       --surface-2: #36252e;
@@ -16,36 +15,35 @@
       --accent-ink: #1e1229;
       --ok: #86efac;
       --ok-ink: #0d2415;
-      --border: rgba(243, 236, 238, 0.14);
+      --border: rgba(243, 236, 238, 0.16);
     }
 
-    /* Tagmodus (automatisch oder per ?theme=day) */
     @media (prefers-color-scheme: light) {
       :root:not([data-theme="dark"]) {
-        --bg: #f6f2f4;
+        --bg: #f4eff2;
         --surface: #ffffff;
-        --surface-2: #efe6ec;
-        --text: #24191f;
-        --muted: #6b5862;
-        --accent: #7e22ce;
+        --surface-2: #f7f2f6;
+        --text: #1d151a;
+        --muted: #5c4b54;
+        --accent: #6b21a8;
         --accent-ink: #ffffff;
         --ok: #15803d;
         --ok-ink: #ffffff;
-        --border: rgba(36, 25, 31, 0.14);
+        --border: rgba(29, 21, 26, 0.16);
       }
     }
 
     :root[data-theme="light"] {
-      --bg: #f6f2f4;
+      --bg: #f4eff2;
       --surface: #ffffff;
-      --surface-2: #efe6ec;
-      --text: #24191f;
-      --muted: #6b5862;
-      --accent: #7e22ce;
+      --surface-2: #f7f2f6;
+      --text: #1d151a;
+      --muted: #5c4b54;
+      --accent: #6b21a8;
       --accent-ink: #ffffff;
       --ok: #15803d;
       --ok-ink: #ffffff;
-      --border: rgba(36, 25, 31, 0.14);
+      --border: rgba(29, 21, 26, 0.16);
     }
 
     :root[data-theme="dark"] {
@@ -58,13 +56,13 @@
       --accent-ink: #1e1229;
       --ok: #86efac;
       --ok-ink: #0d2415;
-      --border: rgba(243, 236, 238, 0.14);
+      --border: rgba(243, 236, 238, 0.16);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 10px;
+      padding: 8px;
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -73,80 +71,118 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      padding-bottom: 6px;
+      gap: 6px;
+      margin-bottom: 6px;
+      padding-bottom: 5px;
       border-bottom: 1px solid var(--border);
     }
     .header-title {
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--accent);
     }
-    .controls {
+    .header-actions {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
+      gap: 5px;
+      align-items: center;
     }
     input, button {
-      border-radius: 9px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      padding: 8px 10px;
-      font-size: 13px;
+      padding: 6px 9px;
+      font-size: 12px;
       background: var(--surface);
       color: var(--text);
     }
-    input { flex: 1; min-width: 120px; }
+    input { flex: 1; min-width: 110px; }
     button { cursor: pointer; font-weight: 600; }
     .btn-accent { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
     .btn-ok { background: var(--ok); color: var(--ok-ink); border-color: transparent; }
 
-    .recipes {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
+    .controls {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 5px;
     }
-    .card {
-      text-align: left;
+    details summary {
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .top-status {
+      font-size: 11px;
+      color: var(--muted);
+      min-height: 14px;
+      margin: 4px 0 6px;
+    }
+
+    .recipes {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .acc {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: 9px;
+      overflow: hidden;
     }
-    .card.active {
+    .acc[open] {
       background: var(--surface-2);
       border-color: var(--accent);
     }
-    .meta { font-size: 11px; color: var(--muted); }
-    .name { font-size: 13px; font-weight: 700; margin-top: 2px; }
-    .hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
-
-    .box {
-      margin-top: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      display: none;
+    .acc-summary {
+      list-style: none;
+      padding: 7px 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
+    .acc-summary::-webkit-details-marker { display: none; }
+    .meta { font-size: 10px; color: var(--muted); }
+    .title { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+    .acc-body {
+      padding: 0 9px 9px;
+      border-top: 1px solid var(--border);
+    }
+    .note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 7px 0;
+      line-height: 1.35;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 7px 0 4px;
+    }
+    .steps {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .steps li { margin-bottom: 3px; }
     .checks {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin: 7px 0 9px;
+      gap: 5px;
+      margin: 5px 0 8px;
     }
     .chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 9px;
+      gap: 5px;
+      padding: 4px 8px;
       border-radius: 999px;
       background: var(--bg);
       border: 1px solid var(--border);
-      font-size: 12px;
+      font-size: 11px;
       cursor: pointer;
     }
     .footer {
@@ -155,162 +191,198 @@
       flex-wrap: wrap;
       align-items: center;
     }
-    .status { font-size: 12px; color: var(--muted); word-break: break-word; }
-    .top-status { font-size: 12px; color: var(--muted); margin-bottom: 6px; min-height: 16px; }
-    details summary { font-size: 12px; color: var(--muted); cursor: pointer; }
+    .status { font-size: 11px; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="header">
-    <span class="header-title">Heute auf dem Plan</span>
-    <button id="refreshBtn" class="btn-accent" type="button">Neu</button>
+    <span class="header-title">Rezeptvorschläge</span>
+    <div class="header-actions">
+      <button id="themeBtn" type="button" title="Tag/Nacht wechseln">Tag/Nacht</button>
+      <button id="refreshBtn" class="btn-accent" type="button">Neu</button>
+    </div>
   </div>
 
-  <details style="margin-bottom:6px;">
+  <details style="margin-bottom:4px;">
     <summary>API-Key &amp; Reste</summary>
-    <div class="controls" style="margin-top:6px;">
+    <div class="controls">
       <input id="apiKey" type="password" placeholder="Gemini API-Key" />
       <input id="leftovers" type="text" placeholder="Was muss weg? (z. B. Zucchini)" />
     </div>
   </details>
 
   <div id="topStatus" class="top-status"></div>
-
   <div id="recipes" class="recipes"></div>
-
-  <div id="box" class="box">
-    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
-      <strong id="boxTitle" style="font-size:13px;"></strong>
-      <span style="font-size:11px;color:var(--muted);">Abwählen = schon da</span>
-    </div>
-    <div id="checks" class="checks"></div>
-    <div class="footer">
-      <button id="copyAndOpenBtn" class="btn-ok" type="button">Kopieren &amp; Google Notizen öffnen</button>
-      <span id="status" class="status"></span>
-    </div>
-  </div>
 
   <script>
     const params = new URLSearchParams(location.search);
-    if (params.get('theme') === 'day') document.documentElement.dataset.theme = 'light';
-    if (params.get('theme') === 'night') document.documentElement.dataset.theme = 'dark';
-
     const KEY_STORE = 'hh_gemini_key_v1';
-    const CACHE_STORE = 'hh_recipes_cache_v1';
+    const CACHE_STORE = 'hh_recipes_cache_v2';
+    const THEME_STORE = 'hh_theme_v1';
+
     const apiKeyEl = document.getElementById('apiKey');
     const leftoversEl = document.getElementById('leftovers');
-    const statusEl = document.getElementById('status');
     const topStatusEl = document.getElementById('topStatus');
-    const boxEl = document.getElementById('box');
+    const recipesEl = document.getElementById('recipes');
 
     let recipes = [];
-    let selected = 0;
+    let openIndex = -1;
 
-    function setStatus(msg) {
-      topStatusEl.textContent = msg;
-      statusEl.textContent = msg;
+    function applyTheme() {
+      const qTheme = params.get('theme');
+      const saved = localStorage.getItem(THEME_STORE);
+      if (qTheme === 'day') document.documentElement.dataset.theme = 'light';
+      else if (qTheme === 'night') document.documentElement.dataset.theme = 'dark';
+      else if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
     }
 
-    window.addEventListener('error', (ev) => {
-      setStatus('Skriptfehler: ' + (ev.message || 'unbekannt'));
-    });
+    function toggleTheme() {
+      const isLight = document.documentElement.dataset.theme === 'light' ||
+        (!document.documentElement.dataset.theme && window.matchMedia('(prefers-color-scheme: light)').matches);
+      const next = isLight ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(THEME_STORE, next);
+    }
+
+    applyTheme();
+    document.getElementById('themeBtn').addEventListener('click', toggleTheme);
 
     apiKeyEl.value = localStorage.getItem(KEY_STORE) || '';
-    apiKeyEl.addEventListener('change', () => localStorage.setItem(KEY_STORE, apiKeyEl.value.trim()));
     apiKeyEl.addEventListener('input', () => localStorage.setItem(KEY_STORE, apiKeyEl.value.trim()));
 
     function buildPrompt() {
       const extra = leftoversEl.value.trim();
       return [
         'Schlage 4 vielseitige Abendessen-Rezepte für 2 Erwachsene und 1 Kind (4 Jahre) vor.',
-        'Genau 1 der 4 Rezepte soll persisch oder orientalisch sein, die anderen 3 vielseitig aus unterschiedlichen Küchen (z. B. mediterran, nordeuropäisch, klassisch-deutsch, mild asiatisch).',
+        'Genau 1 Rezept soll persisch oder orientalisch sein, die anderen 3 aus unterschiedlichen Küchen (z. B. mediterran, nordeuropäisch, klassisch-deutsch, mild asiatisch).',
         'Mild, KEIN Knoblauch, kleinkindfreundlich.',
-        'Gelegentlich Bohnen, Kichererbsen oder Linsen fein/versteckt (z. B. in Saucen oder Bratlingen) einbauen.',
-        'Keine Grundzutaten (Salz, Pfeffer, Öl, Mehl, Nudeln, Reis, Wasser, Standardgewürze).',
+        'Gelegentlich Bohnen, Kichererbsen oder Linsen versteckt/fein püriert einbauen.',
+        'Keine Grundzutaten (Salz, Pfeffer, Öl, Mehl, Nudeln, Reis, Wasser, Standardgewürze) in ingredients.',
+        'Gib pro Rezept 3 bis 5 kurze, klare Kochanweisungen in steps.',
         extra ? `Bevorzuge: ${extra}.` : '',
-        'Nur JSON-Array ohne Markdown: [{"title":"","tag":"","time":"","note":"","ingredients":[""]}]'
+        'Nur JSON-Array ohne Markdown: [{"title":"","tag":"","time":"","note":"","ingredients":[""],"steps":[""]}]'
       ].filter(Boolean).join(' ');
     }
 
     async function fetchRecipes() {
       const key = apiKeyEl.value.trim();
       if (!key) {
-        boxEl.style.display = 'block';
-        setStatus('Oben unter „API-Key & Reste“ eintragen.');
+        topStatusEl.textContent = 'Bitte oben unter „API-Key & Reste“ den Key eintragen.';
         return;
       }
-      setStatus('Lade…');
+      topStatusEl.textContent = 'Lade…';
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`;
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ contents: [{ parts: [{ text: buildPrompt() }] }] })
         });
         const json = await res.json();
-        if (!res.ok) {
-          throw new Error(json?.error?.message || `HTTP ${res.status}`);
-        }
+        if (!res.ok) throw new Error(json?.error?.message || `HTTP ${res.status}`);
         const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-        const clean = text.replace(/```json|```/g, '').trim();
-        recipes = JSON.parse(clean);
-        if (!Array.isArray(recipes) || !recipes.length) {
-          throw new Error('Keine Rezepte im JSON erhalten');
-        }
-        selected = 0;
+        const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error('Leere Antwort');
+        recipes = parsed;
+        openIndex = -1;
         localStorage.setItem(CACHE_STORE, JSON.stringify({ day: new Date().toISOString().slice(0, 10), recipes }));
         render();
-        setStatus('Aktuell');
+        topStatusEl.textContent = 'Aktuell – Titel zum Öffnen antippen';
       } catch (e) {
-        boxEl.style.display = 'block';
-        setStatus('Fehler: ' + (e && e.message ? e.message : String(e)));
+        topStatusEl.textContent = 'Fehler: ' + (e?.message || String(e));
       }
     }
 
     function render() {
-      const list = document.getElementById('recipes');
-      list.innerHTML = '';
-      recipes.forEach((r, i) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'card' + (i === selected ? ' active' : '');
-        btn.innerHTML = `
-          <div class="meta">${r.tag || 'Familie'} · ${r.time || ''}</div>
-          <div class="name">${r.title}</div>
-          <div class="hint">${r.note || ''}</div>
+      recipesEl.innerHTML = '';
+      recipes.forEach((r, idx) => {
+        const det = document.createElement('details');
+        det.className = 'acc';
+        if (idx === openIndex) det.open = true;
+
+        const sum = document.createElement('summary');
+        sum.className = 'acc-summary';
+        sum.innerHTML = `
+          <span class="meta">${r.tag || 'Familie'} · ${r.time || ''}</span>
+          <span class="title">${r.title || 'Rezept'}</span>
         `;
-        btn.onclick = () => { selected = i; render(); };
-        list.appendChild(btn);
-      });
+        det.appendChild(sum);
 
-      const current = recipes[selected];
-      if (!current) { boxEl.style.display = 'none'; return; }
-      boxEl.style.display = 'block';
-      document.getElementById('boxTitle').textContent = current.title;
+        const body = document.createElement('div');
+        body.className = 'acc-body';
 
-      const checks = document.getElementById('checks');
-      checks.innerHTML = '';
-      (current.ingredients || []).forEach((item) => {
-        const lbl = document.createElement('label');
-        lbl.className = 'chip';
-        lbl.innerHTML = `<input type="checkbox" checked value="${String(item).replace(/"/g, '&quot;')}" /><span>${item}</span>`;
-        checks.appendChild(lbl);
+        if (r.note) {
+          const note = document.createElement('p');
+          note.className = 'note';
+          note.textContent = r.note;
+          body.appendChild(note);
+        }
+
+        if (Array.isArray(r.steps) && r.steps.length) {
+          const sLbl = document.createElement('div');
+          sLbl.className = 'section-label';
+          sLbl.textContent = 'Zubereitung';
+          body.appendChild(sLbl);
+
+          const ol = document.createElement('ol');
+          ol.className = 'steps';
+          r.steps.forEach((step) => {
+            const li = document.createElement('li');
+            li.textContent = step;
+            ol.appendChild(li);
+          });
+          body.appendChild(ol);
+        }
+
+        const iLbl = document.createElement('div');
+        iLbl.className = 'section-label';
+        iLbl.textContent = 'Zutaten (Abwählen = schon da)';
+        body.appendChild(iLbl);
+
+        const checks = document.createElement('div');
+        checks.className = 'checks';
+        (r.ingredients || []).forEach((item) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'chip';
+          lbl.innerHTML = `<input type="checkbox" checked value="${String(item).replace(/"/g, '&quot;')}" /><span>${item}</span>`;
+          checks.appendChild(lbl);
+        });
+        body.appendChild(checks);
+
+        const footer = document.createElement('div');
+        footer.className = 'footer';
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn-ok';
+        copyBtn.textContent = 'Zutaten kopieren';
+        const st = document.createElement('span');
+        st.className = 'status';
+
+        copyBtn.addEventListener('click', async () => {
+          const items = [...checks.querySelectorAll('input:checked')].map((el) => el.value.trim()).filter(Boolean);
+          if (!items.length) { st.textContent = 'Nichts gewählt.'; return; }
+          try {
+            await navigator.clipboard.writeText(items.join('\n'));
+            st.textContent = `${items.length} Zutaten kopiert.`;
+          } catch {
+            st.textContent = 'Kopieren blockiert.';
+          }
+        });
+
+        footer.append(copyBtn, st);
+        body.appendChild(footer);
+        det.appendChild(body);
+
+        det.addEventListener('toggle', () => {
+          if (det.open) openIndex = idx;
+          else if (openIndex === idx) openIndex = -1;
+        });
+
+        recipesEl.appendChild(det);
       });
     }
 
     document.getElementById('refreshBtn').addEventListener('click', fetchRecipes);
-
-    document.getElementById('copyAndOpenBtn').addEventListener('click', async () => {
-      const items = [...document.querySelectorAll('#checks input:checked')].map(el => el.value);
-      if (!items.length) { setStatus('Keine Zutaten gewählt.'); return; }
-      try {
-        await navigator.clipboard.writeText(items.join('\n'));
-        setStatus(`${items.length} kopiert – öffne Notizen…`);
-      } catch {
-        setStatus('Zwischenablage blockiert – öffne Notizen…');
-      }
-      location.href = 'intent:#Intent;package=com.google.android.keep;end';
-    });
 
     const cached = JSON.parse(localStorage.getItem(CACHE_STORE) || 'null');
     if (cached?.recipes?.length) {
